@@ -1,0 +1,768 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>صلواتي — تطبيق الصلاة والعائلة</title>
+  <style>
+    :root {
+      --bg: #f4f7f5;
+      --card: #ffffff;
+      --text: #18221d;
+      --muted: #5d6d64;
+      --primary: #1b6b4b;
+      --primary-hover: #14533a;
+      --accent: #d99b16;
+      --danger: #b91c1c;
+      --border: #dce5df;
+      --locked-bg: #eef2ef;
+      --done-bg: #e3f5ec;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 20px 14px 48px;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      display: grid;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 4px 16px rgba(16, 36, 26, 0.04);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    h1, h2, h3 { margin: 0; }
+    h1 { font-size: 1.5rem; color: var(--primary); }
+    h3 { font-size: 1.15rem; }
+
+    .badge {
+      background: var(--done-bg);
+      color: var(--primary);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .login-box {
+      display: grid;
+      gap: 10px;
+      max-width: 480px;
+      margin: 8px auto;
+    }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    input, select {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+
+    button {
+      padding: 10px 14px;
+      border: 0;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      background: var(--primary);
+      color: #fff;
+      transition: background 0.15s ease, transform 0.08s ease;
+    }
+
+    button:hover:not(:disabled) { background: var(--primary-hover); }
+    button:active:not(:disabled) { transform: scale(0.98); }
+    button:disabled { cursor: not-allowed; opacity: 0.55; }
+
+    .btn-secondary {
+      background: #eef3f0;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover:not(:disabled) { background: #e1eae4; }
+
+    .btn-danger {
+      background: #fee2e2;
+      color: var(--danger);
+    }
+    .btn-danger:hover:not(:disabled) { background: #fecaca; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .toolbar .row-input {
+      flex-direction: row;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .prayer-times-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .timing-chip {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+      background: #fafcfb;
+    }
+
+    .timing-chip .name { font-weight: 700; font-size: 0.95rem; }
+    .timing-chip .time { font-size: 1.05rem; color: var(--primary); font-weight: 700; }
+    .timing-chip .state { font-size: 0.78rem; color: var(--muted); }
+
+    .requests-box {
+      border: 1px solid var(--accent);
+      background: #fffbeb;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .request-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #f3e2a6;
+      margin-top: 8px;
+    }
+
+    .member-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      background: #fff;
+    }
+
+    .member-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.95rem;
+    }
+
+    .progress-bar {
+      height: 8px;
+      background: #e6ece8;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      transition: width 0.25s ease;
+    }
+
+    .prayer-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .prayer-btn {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+    }
+
+    .prayer-btn.done {
+      background: var(--done-bg);
+      color: var(--primary);
+      border-color: #8fd1b1;
+    }
+
+    .prayer-btn.locked {
+      background: var(--locked-bg);
+      color: var(--muted);
+    }
+
+    .muted { color: var(--muted); font-size: 0.85rem; }
+    .hidden { display: none !important; }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #18221d;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      z-index: 999;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- رأس التطبيق -->
+    <header class="card">
+      <div class="header-top">
+        <div>
+          <h1>صلواتي</h1>
+          <div class="muted">مواقيت الصلاة، قفل التسجيل حسب الوقت، ومتابعة العائلة</div>
+        </div>
+        <div id="sessionControls" class="toolbar hidden">
+          <span id="currentUserBadge" class="badge"></span>
+          <button id="logoutBtn" type="button" class="btn-secondary">خروج</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 1) شاشة تسجيل الدخول المباشر (بدون كود أو رابط تحقق) -->
+    <section id="loginSection" class="card">
+      <h2 style="text-align:center; margin-bottom:6px;">تسجيل الدخول المباشر</h2>
+      <p class="muted" style="text-align:center; margin-top:0;">أدخل بياناتك للبدء فوراً (حفظ محلي على هذا الجهاز)</p>
+      <form id="simpleLoginForm" class="login-box">
+        <label>
+          الاسم الظاهر
+          <input id="displayName" type="text" required placeholder="مثال: محمد" />
+        </label>
+        <label>
+          البريد الإلكتروني (Gmail)
+          <input id="emailInput" type="email" required placeholder="name@gmail.com" />
+        </label>
+        <label>
+          اسم المستخدم
+          <input id="usernameInput" type="text" required placeholder="mhd_99" />
+        </label>
+        <button type="submit">دخول مباشر</button>
+      </form>
+    </section>
+
+    <!-- محتوى التطبيق بعد الدخول -->
+    <main id="appContent" class="hidden" style="display:grid; gap:16px;">
+      <!-- 2) شريط المدينة وإزاحة الدقائق -->
+      <section id="prayerSettingsBar" class="card">
+        <div class="header-top" style="margin-bottom:10px;">
+          <h3>مواقيت الصلاة والإزاحة</h3>
+          <span id="timingsStatus" class="muted">جاري التحميل...</span>
+        </div>
+        <div class="toolbar">
+          <select id="citySelect">
+            <option value="Amman|Jordan">عمّان - الأردن</option>
+            <option value="Riyadh|Saudi Arabia">الرياض - السعودية</option>
+            <option value="Cairo|Egypt">القاهرة - مصر</option>
+            <option value="Jerusalem|Palestine">القدس - فلسطين</option>
+            <option value="Dubai|United Arab Emirates">دبي - الإمارات</option>
+          </select>
+
+          <label class="row-input">
+            إزاحة (دقائق):
+            <input id="offsetInput" type="number" value="0" min="-60" max="60" style="width:82px;" />
+          </label>
+
+          <button id="applyPrayerTimingsBtn" type="button">تحديث المواقيت</button>
+          <button id="testAdhanBtn" type="button" class="btn-secondary">تجربة تنبيه الأذان</button>
+        </div>
+
+        <div id="prayerTimesOverview" class="prayer-times-grid"></div>
+      </section>
+
+      <!-- 3) قسم العائلة والأصدقاء -->
+      <section id="familySection" class="card">
+        <div class="header-top" style="margin-bottom:10px;">
+          <h3>العائلة والأصدقاء</h3>
+          <span id="familyDayLabel" class="muted"></span>
+        </div>
+
+        <form id="sendRequestForm" class="toolbar" style="margin-bottom:10px;">
+          <input id="targetUsername" type="text" required placeholder="أدخل اسم المستخدم (مثال: family_member)" style="flex:1; min-width:200px;" />
+          <button type="submit">إرسال طلب</button>
+        </form>
+
+        <div class="toolbar" style="margin-bottom:14px;">
+          <button id="simulateIncomingBtn" type="button" class="btn-secondary">
+            + محاكاة طلب وارد (للاختبار المحلي)
+          </button>
+        </div>
+
+        <div id="incomingRequestsBox"></div>
+        <div id="familyMembersList" style="display:grid; gap:12px;"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    (() => {
+      const USER_KEY = "salawati_user";
+      const TIMINGS_KEY = "salawati_timings_v1";
+      const FAMILY_KEY = "salawati_family_v1";
+
+      const FALLBACK_PRAYERS = [
+        { id: "fajr",    name: "الفجر",   hour: 5,  minute: 0 },
+        { id: "dhuhr",   name: "الظهر",   hour: 12, minute: 0 },
+        { id: "asr",     name: "العصر",   hour: 15, minute: 30 },
+        { id: "maghrib", name: "المغرب",  hour: 17, minute: 15 },
+        { id: "isha",    name: "العشاء",  hour: 19, minute: 0 }
+      ];
+
+      window.PRAYERS = FALLBACK_PRAYERS.map(p => ({ ...p }));
+
+      function normalizeUsername(u) {
+        return (u || "").trim().replace(/^@/, "").toLowerCase();
+      }
+
+      function todayKey() {
+        return new Date().toISOString().slice(0, 10);
+      }
+
+      function formatHHMM(hour, minute) {
+        return `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.remove("hidden");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.add("hidden"), 2800);
+      }
+
+      // صوت تنبيه بسيط عبر Web Audio API
+      function playAdhanChime() {
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const notes = [440, 554.37, 659.25, 880];
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.value = freq;
+            const start = ctx.currentTime + idx * 0.22;
+            gain.gain.setValueAtTime(0.001, start);
+            gain.gain.exponentialRampToValueAtTime(0.12, start + 0.04);
+            gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.65);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(start);
+            osc.stop(start + 0.7);
+          });
+        } catch {}
+      }
+
+      // --- إدارة الجلسة المباشرة ---
+      function getCurrentUser() {
+        try {
+          const u = JSON.parse(localStorage.getItem(USER_KEY));
+          if (u && u.username) return u;
+        } catch {}
+        return null;
+      }
+
+      function syncAuthUI() {
+        const user = getCurrentUser();
+        const loginSection = document.getElementById("loginSection");
+        const appContent = document.getElementById("appContent");
+        const sessionControls = document.getElementById("sessionControls");
+        const badge = document.getElementById("currentUserBadge");
+
+        if (user) {
+          loginSection.classList.add("hidden");
+          appContent.classList.remove("hidden");
+          sessionControls.classList.remove("hidden");
+          badge.textContent = `${user.name} (@${normalizeUsername(user.username)})`;
+        } else {
+          loginSection.classList.remove("hidden");
+          appContent.classList.add("hidden");
+          sessionControls.classList.add("hidden");
+        }
+      }
+
+      document.getElementById("simpleLoginForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const user = {
+          name: document.getElementById("displayName").value.trim(),
+          email: document.getElementById("emailInput").value.trim().toLowerCase(),
+          username: normalizeUsername(document.getElementById("usernameInput").value),
+          loggedInAt: new Date().toISOString()
+        };
+        if (!user.username) return showToast("أدخل اسم مستخدم صحيح.");
+        localStorage.setItem(USER_KEY, JSON.stringify(user));
+        syncAuthUI();
+        state = loadFamilyState();
+        renderAll();
+        window.dispatchEvent(new CustomEvent("salawati:logged-in", { detail: user }));
+        showToast(`مرحباً ${user.name}`);
+      });
+
+      document.getElementById("logoutBtn").addEventListener("click", () => {
+        localStorage.removeItem(USER_KEY);
+        syncAuthUI();
+        showToast("تم تسجيل الخروج");
+      });
+
+      // --- المواقيت والإزاحة ---
+      window.isPrayerUnlocked = function isPrayerUnlocked(prayer) {
+        const now = new Date();
+        const nowMins = now.getHours() * 60 + now.getMinutes();
+        const prayerMins = prayer.hour * 60 + prayer.minute;
+        return nowMins >= prayerMins;
+      };
+
+      function loadTimingPrefs() {
+        try {
+          return JSON.parse(localStorage.getItem(TIMINGS_KEY)) || {
+            cityKey: "Amman|Jordan",
+            offsetMinutes: 0,
+            baseTimings: null,
+            dateKey: null
+          };
+        } catch {
+          return { cityKey: "Amman|Jordan", offsetMinutes: 0, baseTimings: null, dateKey: null };
+        }
+      }
+
+      function saveTimingPrefs(prefs) {
+        localStorage.setItem(TIMINGS_KEY, JSON.stringify(prefs));
+      }
+
+      function parseHHMM(str) {
+        const clean = String(str || "").trim().split(" ")[0];
+        const [h, m] = clean.split(":").map(Number);
+        return { hour: Number.isFinite(h) ? h : 0, minute: Number.isFinite(m) ? m : 0 };
+      }
+
+      function applyOffsetToTimings(baseTimings, offsetMinutes) {
+        const shift = Number(offsetMinutes) || 0;
+        const defs = [
+          { id: "fajr",    name: "الفجر",  raw: baseTimings.Fajr },
+          { id: "dhuhr",   name: "الظهر",  raw: baseTimings.Dhuhr },
+          { id: "asr",     name: "العصر",  raw: baseTimings.Asr },
+          { id: "maghrib", name: "المغرب", raw: baseTimings.Maghrib },
+          { id: "isha",    name: "العشاء", raw: baseTimings.Isha }
+        ];
+        return defs.map(d => {
+          const { hour, minute } = parseHHMM(d.raw);
+          const total = (((hour * 60 + minute + shift) % 1440) + 1440) % 1440;
+          return { id: d.id, name: d.name, hour: Math.floor(total / 60), minute: total % 60 };
+        });
+      }
+
+      async function fetchCityTimings(cityKey) {
+        const [city, country] = cityKey.split("|");
+        const url = `https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(city)}&country=${encodeURIComponent(country)}&method=4`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("تعذر جلب المواقيت");
+        const data = await res.json();
+        return data?.data?.timings;
+      }
+
+      async function syncPrayers(forceFetch = false) {
+        const prefs = loadTimingPrefs();
+        const today = todayKey();
+        const statusEl = document.getElementById("timingsStatus");
+
+        document.getElementById("citySelect").value = prefs.cityKey;
+        document.getElementById("offsetInput").value = prefs.offsetMinutes;
+
+        try {
+          if (forceFetch || !prefs.baseTimings || prefs.dateKey !== today) {
+            statusEl.textContent = "جاري التحديث...";
+            prefs.baseTimings = await fetchCityTimings(prefs.cityKey);
+            prefs.dateKey = today;
+            saveTimingPrefs(prefs);
+          }
+          window.PRAYERS = applyOffsetToTimings(prefs.baseTimings, prefs.offsetMinutes);
+          statusEl.textContent = `${prefs.cityKey.split("|")[0]} • إزاحة ${prefs.offsetMinutes} د`;
+        } catch {
+          window.PRAYERS = FALLBACK_PRAYERS.map(p => ({ ...p }));
+          statusEl.textContent = "وضع احتياطي (بدون إنترنت)";
+        }
+
+        renderOverview();
+        renderFamily();
+        window.dispatchEvent(new Event("salawati:timings-updated"));
+      }
+
+      document.getElementById("applyPrayerTimingsBtn").addEventListener("click", async () => {
+        const prefs = loadTimingPrefs();
+        prefs.cityKey = document.getElementById("citySelect").value;
+        prefs.offsetMinutes = parseInt(document.getElementById("offsetInput").value, 10) || 0;
+        saveTimingPrefs(prefs);
+        await syncPrayers(true);
+        showToast("تم تحديث المواقيت والقفل الزمني");
+      });
+
+      document.getElementById("testAdhanBtn").addEventListener("click", () => {
+        playAdhanChime();
+        showToast("تم تشغيل نغمة تنبيه الأذان التجريبية");
+      });
+
+      function renderOverview() {
+        const box = document.getElementById("prayerTimesOverview");
+        box.innerHTML = window.PRAYERS.map(p => {
+          const unlocked = window.isPrayerUnlocked(p);
+          return `
+            <div class="timing-chip">
+              <div class="name">${p.name}</div>
+              <div class="time">${formatHHMM(p.hour, p.minute)}</div>
+              <div class="state">${unlocked ? "مفتوحة للتسجيل" : "🔒 لم يحن الوقت"}</div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // --- قسم العائلة والأصدقاء ---
+      function loadFamilyState() {
+        const user = getCurrentUser();
+        const me = user ? normalizeUsername(user.username) : "me";
+        try {
+          const raw = JSON.parse(localStorage.getItem(FAMILY_KEY));
+          if (raw && raw[me]) return raw[me];
+        } catch {}
+        return {
+          outgoing: [],
+          incoming: [],
+          members: [{ username: me, logs: {} }]
+        };
+      }
+
+      function saveFamilyState(st) {
+        const user = getCurrentUser();
+        const me = user ? normalizeUsername(user.username) : "me";
+        let all = {};
+        try { all = JSON.parse(localStorage.getItem(FAMILY_KEY)) || {}; } catch {}
+        all[me] = st;
+        localStorage.setItem(FAMILY_KEY, JSON.stringify(all));
+      }
+
+      let state = loadFamilyState();
+
+      function renderFamily() {
+        const user = getCurrentUser();
+        if (!user) return;
+        const me = normalizeUsername(user.username);
+        const day = todayKey();
+        document.getElementById("familyDayLabel").textContent = `اليوم: ${day}`;
+
+        if (!state.members.some(m => m.username === me)) {
+          state.members.unshift({ username: me, logs: {} });
+          saveFamilyState(state);
+        }
+
+        const pendingIncoming = state.incoming.filter(r => r.status === "pending");
+        const incBox = document.getElementById("incomingRequestsBox");
+        if (!pendingIncoming.length) {
+          incBox.innerHTML = "";
+        } else {
+          incBox.innerHTML = `
+            <div class="requests-box">
+              <strong>طلبات إضافة واردة (${pendingIncoming.length})</strong>
+              ${pendingIncoming.map(req => `
+                <div class="request-row">
+                  <span><strong>@${req.username}</strong> يريد الانضمام للعائلة</span>
+                  <div class="toolbar">
+                    <button type="button" data-accept="${req.id}">قبول</button>
+                    <button type="button" class="btn-danger" data-reject="${req.id}">رفض</button>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          `;
+        }
+
+        const prayers = window.PRAYERS;
+        const listEl = document.getElementById("familyMembersList");
+        listEl.innerHTML = state.members.map(member => {
+          const dayLogs = member.logs[day] || {};
+          const doneCount = prayers.filter(p => dayLogs[p.id]).length;
+          const pct = Math.round((doneCount / prayers.length) * 100);
+
+          return `
+            <div class="member-card">
+              <div class="member-head">
+                <strong>@${member.username} ${member.username === me ? "(أنت)" : ""}</strong>
+                <span class="muted">${doneCount}/${prayers.length} (${pct}%)</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width:${pct}%;"></div>
+              </div>
+              <div class="prayer-buttons">
+                ${prayers.map(p => {
+                  const unlocked = window.isPrayerUnlocked(p);
+                  const checked = Boolean(dayLogs[p.id]);
+                  const cls = !unlocked ? "prayer-btn locked" : checked ? "prayer-btn done" : "prayer-btn";
+                  const label = !unlocked ? `🔒 ${p.name}` : checked ? `✅ ${p.name}` : `⬜ ${p.name}`;
+                  const title = unlocked
+                    ? `وقت ${p.name}: ${formatHHMM(p.hour, p.minute)}`
+                    : `لم يحن وقت ${p.name} بعد (${formatHHMM(p.hour, p.minute)})`;
+                  return `
+                    <button
+                      type="button"
+                      class="${cls}"
+                      data-toggle-user="${member.username}"
+                      data-toggle-prayer="${p.id}"
+                      ${!unlocked ? "disabled" : ""}
+                      title="${title}">
+                      ${label}
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      document.getElementById("sendRequestForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const user = getCurrentUser();
+        if (!user) return;
+        const me = normalizeUsername(user.username);
+        const target = normalizeUsername(document.getElementById("targetUsername").value);
+        if (!target || target === me) return showToast("أدخل اسم مستخدم مختلف عن حسابك.");
+
+        const exists = state.members.some(m => m.username === target)
+          || state.outgoing.some(r => r.username === target && r.status === "pending");
+        if (exists) return showToast("الطلب مرسل مسبقاً أو العضو مضاف.");
+
+        state.outgoing.push({ username: target, status: "pending", sentAt: Date.now() });
+        saveFamilyState(state);
+        document.getElementById("targetUsername").value = "";
+        renderFamily();
+        showToast(`تم إرسال طلب الإضافة إلى @${target}`);
+      });
+
+      document.getElementById("simulateIncomingBtn").addEventListener("click", () => {
+        const sample = "family_" + Math.floor(10 + Math.random() * 89);
+        state.incoming.push({ id: String(Date.now()), username: sample, status: "pending" });
+        saveFamilyState(state);
+        renderFamily();
+        showToast(`وصل طلب وارد من @${sample}`);
+      });
+
+      document.getElementById("familySection").addEventListener("click", (e) => {
+        const acceptId = e.target.dataset.accept;
+        const rejectId = e.target.dataset.reject;
+
+        if (acceptId) {
+          const req = state.incoming.find(r => r.id === acceptId);
+          if (req) {
+            req.status = "accepted";
+            if (!state.members.some(m => m.username === req.username)) {
+              state.members.push({ username: req.username, logs: {} });
+            }
+            saveFamilyState(state);
+            renderFamily();
+            showToast(`تم قبول @${req.username}`);
+          }
+          return;
+        }
+
+        if (rejectId) {
+          const req = state.incoming.find(r => r.id === rejectId);
+          if (req) {
+            req.status = "rejected";
+            saveFamilyState(state);
+            renderFamily();
+            showToast(`تم رفض @${req.username}`);
+          }
+          return;
+        }
+
+        const u = e.target.dataset.toggleUser;
+        const pId = e.target.dataset.togglePrayer;
+        if (!u || !pId) return;
+
+        const prayer = window.PRAYERS.find(x => x.id === pId);
+        if (!prayer || !window.isPrayerUnlocked(prayer)) {
+          return showToast("لم يحن وقت هذه الصلاة بعد.");
+        }
+
+        const member = state.members.find(m => m.username === u);
+        if (!member) return;
+
+        const day = todayKey();
+        member.logs[day] = member.logs[day] || {};
+        member.logs[day][pId] = !member.logs[day][pId];
+        saveFamilyState(state);
+        renderFamily();
+      });
+
+      // تنبيه تلقائي عند دخول وقت الصلاة
+      let lastNotifiedSlot = "";
+      function checkPrayerAdhan() {
+        const now = new Date();
+        const hh = now.getHours();
+        const mm = now.getMinutes();
+        const prayer = window.PRAYERS.find(p => p.hour === hh && p.minute === mm);
+        if (prayer) {
+          const slot = `${todayKey()}_${prayer.id}`;
+          if (lastNotifiedSlot !== slot) {
+            lastNotifiedSlot = slot;
+            playAdhanChime();
+            showToast(`حان الآن موعد أذان ${prayer.name}`);
+            if ("Notification" in window && Notification.permission === "granted") {
+              new Notification("صلواتي", { body: `حان الآن موعد أذان ${prayer.name}` });
+            }
+          }
+        }
+      }
+
+      function renderAll() {
+        renderOverview();
+        renderFamily();
+      }
+
+      syncAuthUI();
+      syncPrayers(false);
+      setInterval(() => {
+        renderAll();
+        checkPrayerAdhan();
+      }, 30000);
+    })();
+  </script>
+</body>
+</html>
